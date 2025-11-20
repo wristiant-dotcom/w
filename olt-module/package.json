@@ -1,0 +1,23 @@
+{
+  "name": "smartnet-olt-manager",
+  "version": "1.0.0",
+  "description": "SmartNet ISP - OLT/ONU Management Module",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "test": "node tests/test_scan_hsgq.js"
+  },
+  "keywords": ["olt", "onu", "epon", "gpon", "isp", "fiber"],
+  "author": "SmartNet ISP",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "mysql2": "^3.6.5",
+    "ssh2": "^1.17.0",
+    "ws": "^8.18.3",
+    "dotenv": "^16.3.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

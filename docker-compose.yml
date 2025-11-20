@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: smartnet_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: smartnet123
+      MYSQL_DATABASE: smartnet_isp
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - smartnet
+
+  app:
+    build: .
+    container_name: smartnet_app
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASS: smartnet123
+      DB_NAME: smartnet_isp
+      PORT: 3000
+      JWT_SECRET: smartnet_jwt_secret_key
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mysql
+    volumes:
+      - ./wa_session:/app/wa_session
+      - ./invoices:/app/invoices
+    networks:
+      - smartnet
+    restart: unless-stopped
+
+networks:
+  smartnet:
+    driver: bridge
+
+volumes:
+  mysql_data:

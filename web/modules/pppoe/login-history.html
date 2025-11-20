@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPPoE Login History - SmartNet ISP</title>
+    <link rel="stylesheet" href="../../assets/style.css">
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2196F3;
+        }
+
+        .stat-card.login .value { color: #4CAF50; }
+        .stat-card.logout .value { color: #f44336; }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filters input, .filters select {
+            padding: 8px;
+            margin-right: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .history-table {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .history-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table th {
+            background: #2196F3;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .history-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .history-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge.login {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .badge.logout {
+            background: #f44336;
+            color: white;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .pagination button:hover {
+            background: #f5f5f5;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 PPPoE Login History</h1>
+            <p>Real-time tracking login/logout user PPPoE</p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card login">
+                <h3>Total Login (Today)</h3>
+                <div class="value" id="totalLogins">-</div>
+            </div>
+            <div class="stat-card logout">
+                <h3>Total Logout (Today)</h3>
+                <div class="value" id="totalLogouts">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Currently Online</h3>
+                <div class="value" id="currentlyOnline">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Records</h3>
+                <div class="value" id="totalRecords">-</div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <input type="text" id="filterUsername" placeholder="Filter by username...">
+            <select id="filterRouter">
+                <option value="">All Routers</option>
+            </select>
+            <select id="filterEventType">
+                <option value="">All Events</option>
+                <option value="login">Login Only</option>
+                <option value="logout">Logout Only</option>
+            </select>
+            <select id="filterPeriod">
+                <option value="today">Today</option>
+                <option value="yesterday">Yesterday</option>
+                <option value="week">Last 7 Days</option>
+                <option value="month">Last 30 Days</option>
+                <option value="all">All Time</option>
+            </select>
+            <button onclick="applyFilters()">🔍 Filter</button>
+            <button onclick="refreshData()">🔄 Refresh</button>
+        </div>
+
+        <!-- History Table -->
+        <div class="history-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>Event</th>
+                        <th>Username</th>
+                        <th>Router</th>
+                        <th>IP Address</th>
+                        <th>MAC Address</th>
+                        <th>Uptime</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <tr>
+                        <td colspan="7" class="loading">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            <button id="prevBtn" onclick="previousPage()">← Previous</button>
+            <span id="pageInfo">Page 1</span>
+            <button id="nextBtn" onclick="nextPage()">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        const limit = 50;
+        let totalRecords = 0;
+
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadRouters();
+            loadStats();
+            loadHistory();
+            
+            // Auto refresh every 10 seconds
+            setInterval(() => {
+                loadStats();
+                loadHistory();
+            }, 10000);
+        });
+
+        async function loadRouters() {
+            try {
+                const response = await fetch('/api/routers');
+                const routers = await response.json();
+                
+                const select = document.getElementById('filterRouter');
+                routers.forEach(router => {
+                    const option = document.createElement('option');
+                    option.value = router.name;
+                    option.textContent = router.name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading routers:', error);
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const period = document.getElementById('filterPeriod').value;
+                const response = await fetch(`/api/pppoe/login-history/stats?period=${period}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('totalLogins').textContent = data.totals.logins;
+                    document.getElementById('totalLogouts').textContent = data.totals.logouts;
+                }
+
+                // Get currently online
+                const onlineResponse = await fetch('/api/pppoe/login-history/online-now');
+                const onlineData = await onlineResponse.json();
+                
+                if (onlineData.success) {
+                    document.getElementById('currentlyOnline').textContent = onlineData.count;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const username = document.getElementById('filterUsername').value;
+                const router = document.getElementById('filterRouter').value;
+                const eventType = document.getElementById('filterEventType').value;
+                
+                let url = `/api/pppoe/login-history?limit=${limit}&offset=${currentPage * limit}`;
+                if (username) url += `&username=${username}`;
+                if (router) url += `&router=${router}`;
+                if (eventType) url += `&event_type=${eventType}`;
+                
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (result.success) {
+                    totalRecords = result.total;
+                    displayHistory(result.data);
+                    updatePagination();
+                    document.getElementById('totalRecords').textContent = totalRecords;
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+                document.getElementById('historyBody').innerHTML = 
+                    '<tr><td colspan="7" style="text-align:center;color:red;">Error loading data</td></tr>';
+            }
+        }
+
+        function displayHistory(data) {
+            const tbody = document.getElementById('historyBody');
+            
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No data found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = data.map(row => `
+                <tr>
+                    <td>${formatDateTime(row.event_time)}</td>
+                    <td><span class="badge ${row.event_type}">${row.event_type.toUpperCase()}</span></td>
+                    <td><strong>${row.username}</strong></td>
+                    <td>${row.router}</td>
+                    <td>${row.ip_addr || '-'}</td>
+                    <td>${row.mac_addr || '-'}</td>
+                    <td>${row.uptime || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function formatDateTime(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleString('id-ID', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(totalRecords / limit);
+            document.getElementById('pageInfo').textContent = `Page ${currentPage + 1} of ${totalPages}`;
+            document.getElementById('prevBtn').disabled = currentPage === 0;
+            document.getElementById('nextBtn').disabled = currentPage >= totalPages - 1;
+        }
+
+        function previousPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                loadHistory();
+            }
+        }
+
+        function nextPage() {
+            const totalPages = Math.ceil(totalRecords / limit);
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+                loadHistory();
+            }
+        }
+
+        function applyFilters() {
+            currentPage = 0;
+            loadStats();
+            loadHistory();
+        }
+
+        function refreshData() {
+            loadStats();
+            loadHistory();
+        }
+    </script>
+</body>
+</html>

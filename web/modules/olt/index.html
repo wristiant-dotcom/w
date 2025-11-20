@@ -1,0 +1,139 @@
+<div class="olt-container">
+    <!-- Header -->
+    <div class="olt-header">
+        <h2>📡 OLT Monitor</h2>
+        <div class="olt-actions">
+            <button id="scanBtn" class="btn btn-primary">🔄 Scan All</button>
+            <button id="refreshBtn" class="btn btn-secondary">↻ Refresh</button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <div class="stat-label">Total ONUs</div>
+                <div class="stat-value" id="statTotal">0</div>
+            </div>
+        </div>
+        <div class="stat-card stat-success">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <div class="stat-label">Online</div>
+                <div class="stat-value" id="statOnline">0</div>
+            </div>
+        </div>
+        <div class="stat-card stat-danger">
+            <div class="stat-icon">❌</div>
+            <div class="stat-content">
+                <div class="stat-label">Offline</div>
+                <div class="stat-value" id="statOffline">0</div>
+            </div>
+        </div>
+        <div class="stat-card stat-warning">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-content">
+                <div class="stat-label">Warning</div>
+                <div class="stat-value" id="statWarning">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="olt-content">
+        <!-- Left Panel: OLT & PON List -->
+        <div class="olt-panel">
+            <div class="panel-header">
+                <h3>OLT & PON</h3>
+            </div>
+            <div class="panel-body">
+                <div class="form-group">
+                    <label>Select OLT:</label>
+                    <select id="oltList" class="form-control">
+                        <option value="">-- Select OLT --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>PON Port:</label>
+                    <select id="ponList" class="form-control">
+                        <option value="">-- All PONs --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status Filter:</label>
+                    <select id="statusFilter" class="form-control">
+                        <option value="">All</option>
+                        <option value="online">Online</option>
+                        <option value="offline">Offline</option>
+                        <option value="los">LOS</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Panel: ONT Table -->
+        <div class="olt-panel olt-panel-wide">
+            <div class="panel-header">
+                <h3>ONT/ONU List</h3>
+                <div class="panel-actions">
+                    <input type="text" id="searchOnt" placeholder="🔍 Search SN/MAC..." class="form-control-sm">
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table id="ontTable" class="table">
+                        <thead>
+                            <tr>
+                                <th>SN/MAC</th>
+                                <th>Status</th>
+                                <th>Signal</th>
+                                <th>RX/TX</th>
+                                <th>PON</th>
+                                <th>PPPoE</th>
+                                <th>ODP</th>
+                                <th>ODC</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="9" class="text-center">Select an OLT to view ONTs</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Map -->
+        <div class="olt-panel">
+            <div class="panel-header">
+                <h3>Fiber Map</h3>
+            </div>
+            <div class="panel-body">
+                <div id="ontMap" style="height: 500px; background: #f0f0f0; border-radius: 8px;">
+                    <div style="padding: 20px; text-align: center; color: #999;">
+                        Map will load here
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ONT Detail Modal -->
+<div id="ontModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>ONT Details</h3>
+            <span class="modal-close">&times;</span>
+        </div>
+        <div class="modal-body" id="ontModalBody">
+            <!-- Dynamic content -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeOntModal()">Close</button>
+        </div>
+    </div>
+</div>

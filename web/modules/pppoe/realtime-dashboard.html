@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPPoE Real-Time Dashboard - SmartNet ISP</title>
+    <link rel="stylesheet" href="../../assets/style.css">
+    <style>
+        .realtime-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+            margin-right: 5px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .session-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .session-card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .session-username {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .session-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .status-warning {
+            background: #FF9800;
+            color: white;
+        }
+
+        .status-exceeded {
+            background: #F44336;
+            color: white;
+        }
+
+        .session-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .info-item {
+            font-size: 13px;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 11px;
+        }
+
+        .info-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .bandwidth-bar {
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .bandwidth-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .bandwidth-fill.warning {
+            background: linear-gradient(90deg, #FF9800, #FFC107);
+        }
+
+        .bandwidth-fill.exceeded {
+            background: linear-gradient(90deg, #F44336, #E91E63);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2196F3;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .filter-bar {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .filter-bar button {
+            padding: 8px 16px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .filter-bar button:hover {
+            background: #1976D2;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.success {
+            border-left: 4px solid #4CAF50;
+        }
+
+        .notification.warning {
+            border-left: 4px solid #FF9800;
+        }
+
+        .notification.error {
+            border-left: 4px solid #F44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span class="realtime-indicator"></span>
+                PPPoE Real-Time Dashboard
+            </h1>
+            <div>
+                <span id="connectionStatus">Connecting...</span>
+                <button onclick="window.location.href='/admin/index.html'" class="btn">Back to Admin</button>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="statActiveSessions">0</div>
+                <div class="stat-label">Active Sessions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statTotalRx">0 MB</div>
+                <div class="stat-label">Total Download</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statTotalTx">0 MB</div>
+                <div class="stat-label">Total Upload</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statQuotaWarnings">0</div>
+                <div class="stat-label">Quota Warnings</div>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="Search username..." onkeyup="filterSessions()">
+            <select id="statusFilter" onchange="filterSessions()">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="warning">Warning</option>
+                <option value="exceeded">Exceeded</option>
+            </select>
+            <select id="routerFilter" onchange="filterSessions()">
+                <option value="">All Routers</option>
+            </select>
+            <button onclick="refreshSessions()">Refresh</button>
+        </div>
+
+        <!-- Sessions List -->
+        <div id="sessionsList"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <h3>No Active Sessions</h3>
+            <p>Waiting for users to connect...</p>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let sessions = [];
+        let allSessions = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            connectWebSocket();
+            loadInitialData();
+        });
+
+        // Connect to WebSocket
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/pppoe`;
+            
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                console.log('WebSocket connected');
+                document.getElementById('connectionStatus').textContent = 'Connected';
+                document.getElementById('connectionStatus').style.color = '#4CAF50';
+            };
+
+            ws.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                handleWebSocketMessage(message);
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket disconnected');
+                document.getElementById('connectionStatus').textContent = 'Disconnected';
+                document.getElementById('connectionStatus').style.color = '#F44336';
+                
+                // Reconnect after 3 seconds
+                setTimeout(connectWebSocket, 3000);
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+            };
+        }
+
+        // Handle WebSocket messages
+        function handleWebSocketMessage(message) {
+            console.log('WS Message:', message.event, message.data);
+
+            switch (message.event) {
+                case 'pppoe_session_started':
+                    showNotification('success', `User ${message.data.username} logged in`);
+                    refreshSessions();
+                    break;
+
+                case 'pppoe_session_ended':
+                    showNotification('info', `User ${message.data.username} logged out`);
+                    refreshSessions();
+                    break;
+
+                case 'pppoe_session_updated':
+                    updateSession(message.data);
+                    break;
+
+                case 'pppoe_quota_warning':
+                    showNotification('warning', `Quota warning for ${message.data.username}: ${message.data.usage_percent}%`);
+                    refreshSessions();
+                    break;
+
+                case 'pppoe_quota_exceeded':
+                    showNotification('error', `Quota exceeded for ${message.data.username}!`);
+                    refreshSessions();
+                    break;
+            }
+        }
+
+        // Load initial data
+        async function loadInitialData() {
+            await refreshSessions();
+        }
+
+        // Refresh sessions
+        async function refreshSessions() {
+            try {
+                const response = await fetch('/api/pppoe/sessions/active', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    allSessions = data.sessions;
+                    filterSessions();
+                    updateStats(data.sessions);
+                    updateRouterFilter(data.sessions);
+                }
+            } catch (error) {
+                console.error('Failed to load sessions:', error);
+            }
+        }
+
+        // Update session (realtime)
+        function updateSession(sessionData) {
+            const index = allSessions.findIndex(s => s.username === sessionData.username);
+            if (index !== -1) {
+                allSessions[index] = sessionData;
+                filterSessions();
+                updateStats(allSessions);
+            }
+        }
+
+        // Filter sessions
+        function filterSessions() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const routerFilter = document.getElementById('routerFilter').value;
+
+            sessions = allSessions.filter(session => {
+                const matchSearch = session.username.toLowerCase().includes(search);
+                const matchStatus = !statusFilter || getSessionStatus(session) === statusFilter;
+                const matchRouter = !routerFilter || session.router === routerFilter;
+                
+                return matchSearch && matchStatus && matchRouter;
+            });
+
+            renderSessions();
+        }
+
+        // Get session status
+        function getSessionStatus(session) {
+            if (session.quota_exceeded) return 'exceeded';
+            if (session.quota_warning) return 'warning';
+            return 'active';
+        }
+
+        // Render sessions
+        function renderSessions() {
+            const container = document.getElementById('sessionsList');
+            const emptyState = document.getElementById('emptyState');
+
+            if (sessions.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            container.innerHTML = sessions.map(session => `
+                <div class="session-card">
+                    <div class="session-header">
+                        <div class="session-username">${session.username}</div>
+                        <div class="session-status status-${getSessionStatus(session)}">
+                            ${getSessionStatus(session).toUpperCase()}
+                        </div>
+                    </div>
+                    
+                    <div class="session-info">
+                        <div class="info-item">
+                            <div class="info-label">IP Address</div>
+                            <div class="info-value">${session.ip || 'N/A'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">MAC Address</div>
+                            <div class="info-value">${session.mac || 'N/A'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Router</div>
+                            <div class="info-value">${session.router}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Package</div>
+                            <div class="info-value">${session.package || 'N/A'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Uptime</div>
+                            <div class="info-value">${session.uptime || '0s'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Download</div>
+                            <div class="info-value">${formatBytes(session.rx_bytes)} (${formatBytes(session.rx_rate)}/s)</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Upload</div>
+                            <div class="info-value">${formatBytes(session.tx_bytes)} (${formatBytes(session.tx_rate)}/s)</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Total Usage</div>
+                            <div class="info-value">${formatBytes(session.rx_bytes + session.tx_bytes)}</div>
+                        </div>
+                    </div>
+
+                    ${session.rx_limit ? `
+                        <div class="bandwidth-bar">
+                            <div class="bandwidth-fill ${session.quota_exceeded ? 'exceeded' : session.quota_warning ? 'warning' : ''}" 
+                                 style="width: ${Math.min(session.quota_percent, 100)}%">
+                                ${session.quota_percent}% of quota
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Update statistics
+        function updateStats(sessions) {
+            const totalRx = sessions.reduce((sum, s) => sum + s.rx_bytes, 0);
+            const totalTx = sessions.reduce((sum, s) => sum + s.tx_bytes, 0);
+            const quotaWarnings = sessions.filter(s => s.quota_warning).length;
+
+            document.getElementById('statActiveSessions').textContent = sessions.length;
+            document.getElementById('statTotalRx').textContent = formatBytes(totalRx);
+            document.getElementById('statTotalTx').textContent = formatBytes(totalTx);
+            document.getElementById('statQuotaWarnings').textContent = quotaWarnings;
+        }
+
+        // Update router filter
+        function updateRouterFilter(sessions) {
+            const routers = [...new Set(sessions.map(s => s.router))];
+            const select = document.getElementById('routerFilter');
+            const currentValue = select.value;
+
+            select.innerHTML = '<option value="">All Routers</option>' +
+                routers.map(r => `<option value="${r}">${r}</option>`).join('');
+            
+            select.value = currentValue;
+        }
+
+        // Format bytes
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Show notification
+        function showNotification(type, message) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Auto refresh every 30 seconds
+        setInterval(refreshSessions, 30000);
+    </script>
+</body>
+</html>

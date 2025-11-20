@@ -1,0 +1,163 @@
+╔══════════════════════════════════════════════════════════════╗
+║          WhatsApp Bot - Setup Cepat (3 Langkah)             ║
+╚══════════════════════════════════════════════════════════════╝
+
+📱 Nomor Owner: +6285739118530
+
+┌──────────────────────────────────────────────────────────────┐
+│ LANGKAH 1: Setup Database                                    │
+└──────────────────────────────────────────────────────────────┘
+
+node setup-whatsapp-bot.js
+
+Script ini akan:
+✓ Tambah kolom phone di pppoe_users
+✓ Buat tabel admin_list, audit_log, dll
+✓ Insert owner (+6285739118530)
+✓ Insert template notifikasi
+✓ Sync phone dari users ke pppoe_users
+
+┌──────────────────────────────────────────────────────────────┐
+│ LANGKAH 2: Jalankan Bot                                      │
+└──────────────────────────────────────────────────────────────┘
+
+node test-wa-bot.js
+
+Bot akan:
+✓ Tampilkan QR code
+✓ Tunggu scan dari WhatsApp
+✓ Siap menerima pesan
+
+┌──────────────────────────────────────────────────────────────┐
+│ LANGKAH 3: Scan QR & Test                                    │
+└──────────────────────────────────────────────────────────────┘
+
+1. Scan QR dengan WhatsApp nomor: +6285739118530
+2. Kirim pesan: admin
+3. Bot akan balas dengan menu admin
+
+╔══════════════════════════════════════════════════════════════╗
+║                    COMMAND REFERENCE                         ║
+╚══════════════════════════════════════════════════════════════╝
+
+┌─ ADMIN COMMANDS (Nomor Terdaftar) ──────────────────────────┐
+│                                                              │
+│  admin              - Menu admin                             │
+│  stats              - Statistik sistem                       │
+│  suspend username   - Suspend user                           │
+│  resume username    - Resume user                            │
+│  broadcast all Msg  - Broadcast ke semua                     │
+│  admin list         - Daftar admin                           │
+│  admin tambah +628xxx Nama - Tambah admin (owner only)      │
+│  admin hapus +628xxx       - Hapus admin (owner only)       │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
+
+┌─ USER COMMANDS (Customer) ───────────────────────────────────┐
+│                                                              │
+│  menu               - Menu utama                             │
+│  info               - Cek status akun                        │
+│  tagihan            - Cek tagihan                            │
+│  bayar              - Info pembayaran                        │
+│  konfirmasi         - Konfirmasi pembayaran                  │
+│  invoice            - Request invoice                        │
+│  paket              - Info paket                             │
+│  voucher KODE       - Redeem voucher                         │
+│  onu                - Cek signal ONU                         │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════╗
+║                  KONFIGURASI TAMBAHAN                        ║
+╚══════════════════════════════════════════════════════════════╝
+
+┌─ Tambah Phone ke Customer ───────────────────────────────────┐
+│                                                              │
+│  UPDATE users                                                │
+│  SET phone = '+6281234567890'                                │
+│  WHERE username = 'customer01';                              │
+│                                                              │
+│  Lalu jalankan: node setup-whatsapp-bot.js                  │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
+
+┌─ Tambah Admin Baru ──────────────────────────────────────────┐
+│                                                              │
+│  Via WhatsApp (Owner only):                                  │
+│  admin tambah +6285123456789 Admin Budi                      │
+│                                                              │
+│  Via Database:                                               │
+│  INSERT INTO admin_list (phone, name, role, created_by)     │
+│  VALUES ('+6285123456789', 'Admin Budi', 'admin',           │
+│          '+6285739118530');                                  │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════╗
+║                    TROUBLESHOOTING                           ║
+╚══════════════════════════════════════════════════════════════╝
+
+❌ Bot tidak connect
+   → rmdir /s wa_session
+   → node test-wa-bot.js
+
+❌ "Nomor belum terdaftar"
+   → UPDATE users SET phone = '+628xxx' WHERE username = 'xxx';
+   → node setup-whatsapp-bot.js
+
+❌ "Akses ditolak" untuk admin
+   → SELECT * FROM admin_list WHERE phone = '+6285739118530';
+   → Jika kosong, jalankan: node setup-whatsapp-bot.js
+
+❌ Database error
+   → node test-mysql.js
+   → node setup-whatsapp-bot.js
+
+╔══════════════════════════════════════════════════════════════╗
+║                      FILE PENTING                            ║
+╚══════════════════════════════════════════════════════════════╝
+
+📄 setup-whatsapp-bot.js    - Setup database (all-in-one)
+📄 test-wa-bot.js            - Test & jalankan bot
+📄 WHATSAPP_BOT_README.md    - Dokumentasi lengkap
+
+📁 modules/whatsapp/
+   ├── bot.js                - Main bot
+   ├── middleware/auth.js    - Admin whitelist
+   └── commands/
+       ├── parser.js         - Command parser
+       ├── user.js           - User commands
+       └── admin.js          - Admin commands
+
+╔══════════════════════════════════════════════════════════════╗
+║                    PRODUCTION READY                          ║
+╚══════════════════════════════════════════════════════════════╝
+
+npm install -g pm2
+pm2 start app.js --name "smartnet-isp"
+pm2 save
+pm2 startup
+
+Backup wa_session folder untuk menghindari scan QR berulang!
+
+╔══════════════════════════════════════════════════════════════╗
+║                  DOKUMENTASI LENGKAP                         ║
+╚══════════════════════════════════════════════════════════════╝
+
+Baca: WHATSAPP_BOT_README.md
+
+Untuk detail lengkap tentang:
+- Semua fitur
+- Contoh chat flow
+- Database schema
+- Customization
+- Monitoring
+- Dan lainnya
+
+═══════════════════════════════════════════════════════════════
+
+✅ Setup selesai! Bot siap digunakan.
+📱 Owner: +6285739118530
+🚀 Happy chatting!
+
+═══════════════════════════════════════════════════════════════

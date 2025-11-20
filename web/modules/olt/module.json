@@ -1,0 +1,17 @@
+{
+  "id": "olt",
+  "name": "OLT Monitor",
+  "icon": "📡",
+  "description": "Real-time OLT/ONT monitoring with PON tree and fiber mapping",
+  "version": "1.0.0",
+  "author": "SmartNet ISP",
+  "role": "admin",
+  "files": {
+    "html": "index.html",
+    "css": "style.css",
+    "js": "logic.js"
+  },
+  "dependencies": [
+    "leaflet"
+  ]
+}

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPPoE Summary - SmartNet ISP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .realtime-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .realtime-dot {
+            width: 10px;
+            height: 10px;
+            background: #4CAF50;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .stat-value {
+            font-size: 56px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 15px 0;
+            transition: all 0.5s;
+        }
+
+        .stat-value.updated {
+            animation: valueUpdate 0.5s;
+        }
+
+        @keyframes valueUpdate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); color: #4CAF50; }
+        }
+
+        .stat-label {
+            font-size: 18px;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-sublabel {
+            font-size: 14px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        .connection-status {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .connection-status.connected {
+            border-left: 5px solid #4CAF50;
+        }
+
+        .connection-status.disconnected {
+            border-left: 5px solid #F44336;
+        }
+
+        .connection-status-text {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .connection-status.connected .connection-status-text {
+            color: #4CAF50;
+        }
+
+        .connection-status.disconnected .connection-status-text {
+            color: #F44336;
+        }
+
+        .routers-info {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .routers-info h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .router-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.3s;
+        }
+
+        .router-item:last-child {
+            border-bottom: none;
+        }
+
+        .router-item:hover {
+            background: #f9f9f9;
+        }
+
+        .router-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .router-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .router-stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .last-update {
+            text-align: center;
+            color: white;
+            font-size: 14px;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            animation: slideIn 0.3s;
+            max-width: 300px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.success {
+            border-left: 4px solid #4CAF50;
+        }
+
+        .notification.info {
+            border-left: 4px solid #2196F3;
+        }
+
+        .notification.warning {
+            border-left: 4px solid #FF9800;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <a href="/admin/index.html" class="back-button">← Back to Admin</a>
+
+    <div class="container">
+        <div class="header">
+            <h1>PPPoE Summary</h1>
+            <div class="realtime-badge">
+                <span class="realtime-dot"></span>
+                REAL-TIME FROM MIKROTIK
+            </div>
+        </div>
+
+        <!-- Connection Status -->
+        <div id="connectionStatus" class="connection-status disconnected">
+            <div class="connection-status-text">Connecting to server...</div>
+        </div>
+
+        <!-- Main Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value" id="totalSecrets">0</div>
+                <div class="stat-label">Total Users</div>
+                <div class="stat-sublabel">PPPoE Secrets</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🟢</div>
+                <div class="stat-value" id="totalActive">0</div>
+                <div class="stat-label">Online Now</div>
+                <div class="stat-sublabel">Active Sessions</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📡</div>
+                <div class="stat-value" id="totalRouters">0</div>
+                <div class="stat-label">Routers</div>
+                <div class="stat-sublabel">Connected</div>
+            </div>
+        </div>
+
+        <!-- Routers Info -->
+        <div class="routers-info">
+            <h3>Router Details</h3>
+            <div id="routersList">
+                <p style="text-align: center; color: #999; padding: 20px;">
+                    Loading router information...
+                </p>
+            </div>
+        </div>
+
+        <div class="last-update">
+            Last updated: <span id="lastUpdate">Never</span>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            connectWebSocket();
+            loadInitialData();
+        });
+
+        // Connect to WebSocket
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/pppoe`;
+            
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                console.log('WebSocket connected');
+                updateConnectionStatus(true);
+            };
+
+            ws.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                handleWebSocketMessage(message);
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket disconnected');
+                updateConnectionStatus(false);
+                
+                // Reconnect after 3 seconds
+                setTimeout(connectWebSocket, 3000);
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+            };
+        }
+
+        // Handle WebSocket messages
+        function handleWebSocketMessage(message) {
+            console.log('WS Message:', message.event);
+
+            switch (message.event) {
+                case 'pppoe_live_updated':
+                    console.log('Data updated:', message.data);
+                    loadData();
+                    showNotification('info', `Data updated on ${message.data.router}`);
+                    break;
+
+                case 'pppoe_live_connected':
+                    showNotification('success', `Router ${message.data.router} connected`);
+                    loadData();
+                    break;
+
+                case 'pppoe_live_disconnected':
+                    showNotification('warning', `Router ${message.data.router} disconnected`);
+                    loadData();
+                    break;
+            }
+        }
+
+        // Load initial data
+        async function loadInitialData() {
+            await loadData();
+            // Refresh every 30 seconds as backup
+            setInterval(loadData, 30000);
+        }
+
+        // Load data from API
+        async function loadData() {
+            try {
+                // Get summary
+                const summaryResponse = await fetch('/api/pppoe/live/summary');
+                const summaryData = await summaryResponse.json();
+                
+                if (summaryData.success) {
+                    updateStats(summaryData.data);
+                } else {
+                    console.error('Failed to get summary:', summaryData.error);
+                }
+
+                // Get routers
+                const routersResponse = await fetch('/api/pppoe/live/routers');
+                const routersData = await routersResponse.json();
+                
+                if (routersData.success) {
+                    updateRoutersList(routersData.data);
+                } else {
+                    console.error('Failed to get routers:', routersData.error);
+                }
+
+                updateLastUpdate();
+
+            } catch (error) {
+                console.error('Failed to load data:', error);
+                showNotification('warning', 'Failed to load data: ' + error.message);
+            }
+        }
+
+        // Update statistics
+        function updateStats(data) {
+            console.log('Updating stats:', data);
+            updateValue('totalSecrets', data.total_secrets);
+            updateValue('totalActive', data.total_active);
+            updateValue('totalRouters', data.routers_count);
+        }
+
+        // Update value with animation
+        function updateValue(elementId, newValue) {
+            const element = document.getElementById(elementId);
+            const oldValue = parseInt(element.textContent);
+
+            if (oldValue !== newValue) {
+                element.classList.add('updated');
+                element.textContent = newValue;
+
+                setTimeout(() => {
+                    element.classList.remove('updated');
+                }, 500);
+            }
+        }
+
+        // Update routers list
+        function updateRoutersList(routers) {
+            console.log('Updating routers list:', routers);
+            const container = document.getElementById('routersList');
+
+            if (!routers || routers.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No routers connected</p>';
+                return;
+            }
+
+            container.innerHTML = routers.map(router => `
+                <div class="router-item">
+                    <div class="router-name">${router.name}</div>
+                    <div class="router-stats">
+                        <div class="router-stat">
+                            <span>👥</span>
+                            <span>${router.secrets} users</span>
+                        </div>
+                        <div class="router-stat">
+                            <span>🟢</span>
+                            <span>${router.active} online</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update connection status
+        function updateConnectionStatus(connected) {
+            const statusElement = document.getElementById('connectionStatus');
+            
+            if (connected) {
+                statusElement.className = 'connection-status connected';
+                statusElement.innerHTML = '<div class="connection-status-text">✅ Connected - Real-time updates active</div>';
+            } else {
+                statusElement.className = 'connection-status disconnected';
+                statusElement.innerHTML = '<div class="connection-status-text">❌ Disconnected - Reconnecting...</div>';
+            }
+        }
+
+        // Update last update time
+        function updateLastUpdate() {
+            const now = new Date();
+            document.getElementById('lastUpdate').textContent = now.toLocaleString('id-ID');
+        }
+
+        // Show notification
+        function showNotification(type, message) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartNet ISP - Admin Dashboard</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <div class="container">
+        <nav class="sidebar">
+            <h2>SmartNet ISP</h2>
+            <ul>
+                <li><a href="#dashboard" class="active">📊 Dashboard</a></li>
+                <li><a href="#pppoe">👥 PPPoE Users</a></li>
+                <li><a href="#olt">🌐 OLT/ONU</a></li>
+                <li style="padding-left: 20px;">
+                    <a href="/olt-dashboard-enhanced.html" target="_blank" style="font-size: 0.9em;">
+                        📡 Enhanced Dashboard
+                    </a>
+                </li>
+                <li style="padding-left: 20px;">
+                    <a href="/olt-import.html" target="_blank" style="font-size: 0.9em;">
+                        📥 CLI Import Tool
+                    </a>
+                </li>
+                <li><a href="#fiber-map">🗺️ Fiber Map</a></li>
+                <li><a href="#billing">💰 Billing</a></li>
+                <li><a href="#settings">⚙️ Settings</a></li>
+                <li><a href="#logs">📋 Logs</a></li>
+                <li><a href="#" onclick="logout()">🚪 Logout</a></li>
+            </ul>
+        </nav>
+
+        <main class="content">
+            <div id="dashboard-view" class="view active">
+                <!-- Dashboard module will be loaded here -->
+            </div>
+
+            <div id="pppoe-view" class="view">
+                <!-- PPPoE module will be loaded here -->
+            </div>
+
+            <div id="olt-view" class="view">
+                <h1>OLT/ONU Management</h1>
+                
+                <!-- Quick Access Buttons -->
+                <div style="background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 15px; color: #333;">📡 OLT Tools - Quick Access</h3>
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                        <a href="/olt-dashboard-enhanced.html" target="_blank" style="display: inline-block; padding: 12px 24px; background: #007AFF; color: white; text-decoration: none; border-radius: 6px; font-weight: 600;">
+                            📊 OLT Dashboard Enhanced
+                        </a>
+                        <a href="/olt-import.html" target="_blank" style="display: inline-block; padding: 12px 24px; background: #28a745; color: white; text-decoration: none; border-radius: 6px; font-weight: 600;">
+                            📥 CLI Import Tool
+                        </a>
+                        <a href="/sitemap.html" target="_blank" style="display: inline-block; padding: 12px 24px; background: #6c757d; color: white; text-decoration: none; border-radius: 6px; font-weight: 600;">
+                            🗺️ Peta Situs
+                        </a>
+                    </div>
+                    <p style="margin-top: 10px; color: #666; font-size: 13px;">
+                        💡 <strong>Tips:</strong> Gunakan Dashboard Enhanced untuk monitoring real-time dengan charts dan filter canggih.
+                    </p>
+                </div>
+                
+                <button onclick="scanOLT()">Scan ONU</button>
+                <table id="onu-table">
+                    <thead>
+                        <tr>
+                            <th>SN</th>
+                            <th>OLT</th>
+                            <th>PON</th>
+                            <th>Signal</th>
+                            <th>Status</th>
+                            <th>User</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div id="fiber-map-view" class="view">
+                <h1>🗺️ Fiber Network Map</h1>
+                <p style="color: #666; margin-bottom: 20px;">Interactive map showing ONU locations. Drag markers to set location, click for details.</p>
+                
+                <div style="margin-bottom: 15px;">
+                    <button onclick="loadFiberMap()" style="padding: 8px 16px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                        🔄 Refresh Map
+                    </button>
+                    <span style="margin-left: 15px; color: #666;">
+                        <span style="display: inline-block; width: 12px; height: 12px; background: green; border-radius: 50%; margin-right: 5px;"></span> Online
+                        <span style="display: inline-block; width: 12px; height: 12px; background: red; border-radius: 50%; margin: 0 5px 0 15px;"></span> Offline/LOS
+                        <span style="display: inline-block; width: 12px; height: 12px; background: gray; border-radius: 50%; margin: 0 5px 0 15px;"></span> Unknown
+                    </span>
+                </div>
+                
+                <div id="fiber-map" style="width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 8px; background: white;">
+                    <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 48px; margin-bottom: 10px;">🗺️</div>
+                            <div>Loading map...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="billing-view" class="view">
+                <h1>Billing Management</h1>
+                <button onclick="generateInvoices()">Generate Monthly Invoices</button>
+                <table id="billing-table">
+                    <thead>
+                        <tr>
+                            <th>Invoice ID</th>
+                            <th>Username</th>
+                            <th>Amount</th>
+                            <th>Month</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div id="settings-view" class="view">
+                <h1>Settings</h1>
+                
+                <div class="settings-section">
+                    <h2>Mikrotik Routers</h2>
+                    <button onclick="showAddRouterModal()">+ Add Router</button>
+                    <table id="routers-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>IP Address</th>
+                                <th>API Port</th>
+                                <th>Username</th>
+                                <th>Status</th>
+                                <th>Last Update</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="settings-section">
+                    <h2>OLT Devices</h2>
+                    <button onclick="showAddOLTModal()">+ Add OLT</button>
+                    <table id="olts-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Vendor</th>
+                                <th>IP Address</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Last Scan</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="settings-section">
+                    <h2>📱 WhatsApp Bot</h2>
+                    <div class="whatsapp-status">
+                        <p><strong>Status:</strong> <span id="wa-status" class="badge badge-secondary">Checking...</span></p>
+                        <p><strong>Phone:</strong> <span id="wa-phone">-</span></p>
+                        <p><strong>Connected:</strong> <span id="wa-connected">-</span></p>
+                    </div>
+                    <div class="whatsapp-actions">
+                        <button onclick="reconnectWhatsApp()" class="btn btn-primary">🔄 Reconnect</button>
+                        <button onclick="scanWhatsAppQR()" class="btn btn-secondary">📱 Scan QR</button>
+                        <button onclick="testWhatsAppMessage()" class="btn btn-success">✉️ Test Message</button>
+                    </div>
+                    <div id="wa-qr-container" style="display:none; margin-top:20px;">
+                        <h3>Scan QR Code dengan WhatsApp:</h3>
+                        <div id="wa-qr-code"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="logs-view" class="view">
+                <h1>System Logs</h1>
+                <select id="log-source" onchange="loadLogs()">
+                    <option value="">All Sources</option>
+                    <option value="mikrotik">Mikrotik</option>
+                    <option value="olt">OLT</option>
+                    <option value="billing">Billing</option>
+                    <option value="whatsapp">WhatsApp</option>
+                </select>
+                <table id="logs-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Source</th>
+                            <th>Type</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Add Router -->
+    <div id="modal-add-router" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modal-add-router')">&times;</span>
+            <h2>Add Mikrotik Router</h2>
+            <form id="form-add-router" onsubmit="addRouter(event)">
+                <div class="form-group">
+                    <label>Router Name *</label>
+                    <input type="text" name="name" required placeholder="e.g. Router-Core">
+                </div>
+                <div class="form-group">
+                    <label>IP Address *</label>
+                    <input type="text" name="ip" required placeholder="e.g. 192.168.1.1">
+                </div>
+                <div class="form-group">
+                    <label>API Port</label>
+                    <input type="number" name="api_port" value="8728">
+                </div>
+                <div class="form-group">
+                    <label>Username *</label>
+                    <input type="text" name="username" required value="admin" placeholder="admin">
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" name="secret" required>
+                </div>
+                <button type="submit">Add Router</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Add OLT -->
+    <div id="modal-add-olt" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modal-add-olt')">&times;</span>
+            <h2>Add OLT Device</h2>
+            <form id="form-add-olt" onsubmit="addOLT(event)">
+                <div class="form-group">
+                    <label>OLT Name *</label>
+                    <input type="text" name="olt_name" required placeholder="e.g. OLT-01">
+                </div>
+                <div class="form-group">
+                    <label>Vendor *</label>
+                    <select name="vendor" required>
+                        <option value="">Select Vendor</option>
+                        <option value="ZTE">ZTE</option>
+                        <option value="Huawei">Huawei</option>
+                        <option value="Fiberhome">Fiberhome</option>
+                        <option value="Nokia">Nokia</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>IP Address *</label>
+                    <input type="text" name="ip" required placeholder="e.g. 192.168.10.1">
+                </div>
+                <div class="form-group">
+                    <label>Model</label>
+                    <input type="text" name="model" placeholder="e.g. C320, MA5608T">
+                </div>
+                <div class="form-group">
+                    <label>Type *</label>
+                    <select name="type" required>
+                        <option value="gpon">GPON</option>
+                        <option value="epon">EPON</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="admin">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password">
+                </div>
+                <button type="submit">Add OLT</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Leaflet JS - Load first -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script src="../assets/api.js?v=final2"></script>
+    <script src="../assets/admin.js?v=final2"></script>
+    <script src="../assets/fiber-map.js?v=final2"></script>
+</body>
+</html>

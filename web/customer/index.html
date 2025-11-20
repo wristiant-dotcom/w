@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Portal - SmartNet ISP</title>
+    <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="sidebar">
+            <h2>SmartNet ISP</h2>
+            <ul>
+                <li><a href="#info" class="active">My Info</a></li>
+                <li><a href="#billing">Billing</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </nav>
+
+        <main class="content">
+            <div id="info-view" class="view active">
+                <h1>My Account Information</h1>
+                <div class="info-card">
+                    <h3>PPPoE Account</h3>
+                    <p><strong>Username:</strong> <span id="pppoe-username">-</span></p>
+                    <p><strong>Package:</strong> <span id="pppoe-package">-</span></p>
+                    <p><strong>Status:</strong> <span id="pppoe-status">-</span></p>
+                    <p><strong>IP Address:</strong> <span id="pppoe-ip">-</span></p>
+                    <p><strong>Expired:</strong> <span id="pppoe-expired">-</span></p>
+                </div>
+                
+                <div class="info-card">
+                    <h3>ONU Information</h3>
+                    <p><strong>Serial Number:</strong> <span id="onu-sn">-</span></p>
+                    <p><strong>Signal:</strong> <span id="onu-signal">-</span></p>
+                    <p><strong>Status:</strong> <span id="onu-status">-</span></p>
+                </div>
+            </div>
+
+            <div id="billing-view" class="view">
+                <h1>My Billing</h1>
+                <table id="customer-billing-table">
+                    <thead>
+                        <tr>
+                            <th>Invoice ID</th>
+                            <th>Amount</th>
+                            <th>Month</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="../assets/customer.js"></script>
+</body>
+</html>

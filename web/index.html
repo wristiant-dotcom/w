@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartNet ISP - Beranda</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        h1 { 
+            font-size: 48px; 
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .subtitle { 
+            font-size: 18px; 
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        .main-buttons { 
+            display: flex; 
+            gap: 20px; 
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 60px;
+        }
+        .main-buttons a {
+            display: inline-block;
+            padding: 15px 40px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        .main-buttons a:hover { 
+            transform: translateY(-4px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        .sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .section-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .section-card h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-card p {
+            opacity: 0.9;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .section-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .section-links a {
+            display: block;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .section-links a:hover {
+            background: rgba(255, 255, 255, 0.25);
+            padding-left: 20px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+        @media (max-width: 768px) {
+            h1 { font-size: 36px; }
+            .sections { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌐 SmartNet ISP</h1>
+            <p class="subtitle">Sistem Manajemen ISP Lengkap dengan Mikrotik, OLT, Billing & WhatsApp</p>
+            <div class="main-buttons">
+                <a href="/login.html">🔐 Login</a>
+                <a href="/admin">📊 Admin Dashboard</a>
+                <a href="/customer">👤 Portal Pelanggan</a>
+            </div>
+        </div>
+
+        <div class="sections">
+            <!-- OLT Management -->
+            <div class="section-card">
+                <h2>📡 OLT Management</h2>
+                <p>Monitor dan kelola jaringan fiber optik (ONU/OLT)</p>
+                <div class="section-links">
+                    <a href="/olt-dashboard-enhanced.html">📊 Dashboard OLT Enhanced</a>
+                    <a href="/olt-import.html">📥 Import CLI Data</a>
+                    <a href="/admin#olt">🌐 OLT Basic View</a>
+                </div>
+            </div>
+
+            <!-- PPPoE Management -->
+            <div class="section-card">
+                <h2>👥 PPPoE Management</h2>
+                <p>Kelola users PPPoE dan monitoring koneksi</p>
+                <div class="section-links">
+                    <a href="/admin#pppoe">👥 PPPoE Users</a>
+                    <a href="/pppoe-summary.html">📈 PPPoE Summary</a>
+                    <a href="/admin#logs">📋 Login History</a>
+                </div>
+            </div>
+
+            <!-- Network -->
+            <div class="section-card">
+                <h2>🗺️ Network & Monitoring</h2>
+                <p>Peta jaringan dan monitoring real-time</p>
+                <div class="section-links">
+                    <a href="/admin#fiber-map">🗺️ Fiber Network Map</a>
+                    <a href="/admin#dashboard">📊 Dashboard Utama</a>
+                </div>
+            </div>
+
+            <!-- Billing -->
+            <div class="section-card">
+                <h2>💰 Billing & Invoicing</h2>
+                <p>Sistem tagihan dan pembayaran pelanggan</p>
+                <div class="section-links">
+                    <a href="/admin#billing">💰 Billing Management</a>
+                    <a href="/customer">👤 Portal Pelanggan</a>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div class="section-card">
+                <h2>⚙️ Pengaturan</h2>
+                <p>Konfigurasi sistem dan preferensi</p>
+                <div class="section-links">
+                    <a href="/admin#settings">⚙️ System Settings</a>
+                    <a href="/admin#logs">📋 System Logs</a>
+                </div>
+            </div>
+
+            <!-- Documentation -->
+            <div class="section-card">
+                <h2>📖 Dokumentasi</h2>
+                <p>Panduan penggunaan dan referensi</p>
+                <div class="section-links">
+                    <a href="/docs/quick-start" target="_blank">🚀 Quick Start</a>
+                    <a href="/docs/olt-guide" target="_blank">📡 Panduan OLT</a>
+                    <a href="/docs/api" target="_blank">🔌 API Reference</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>SmartNet ISP Management System v1.0.0</p>
+            <p>© 2025 - Powered by Node.js + Express + MySQL</p>
+            <p style="margin-top: 10px;"><a href="/sitemap.html" style="color: white; text-decoration: underline;">🗺️ Lihat Peta Situs Lengkap</a></p>
+        </div>
+    </div>
+</body>
+</html>

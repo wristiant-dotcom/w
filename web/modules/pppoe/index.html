@@ -1,0 +1,90 @@
+<div id="pppoe-module">
+    <div class="pppoe-header">
+        <div>
+            <h1>📡 PPPoE Real-Time Monitor</h1>
+            <span class="badge-realtime">🔴 LIVE from Mikrotik</span>
+        </div>
+        <div class="pppoe-actions">
+            <button class="btn-primary" onclick="PPPoEModule.syncAll()">🔄 Sync All Routers</button>
+            <button class="btn-secondary" onclick="PPPoEModule.refresh()">↻ Refresh</button>
+            <span class="refresh-indicator" id="pppoe-refresh-indicator">●</span>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="pppoe-stats">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <h3>Total Users</h3>
+                <p id="pppoe-total-users" class="stat-value">0</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🟢</div>
+            <div class="stat-content">
+                <h3>Active Sessions</h3>
+                <p id="pppoe-active-sessions" class="stat-value">0</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⚫</div>
+            <div class="stat-content">
+                <h3>Offline</h3>
+                <p id="pppoe-offline-users" class="stat-value">0</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🚫</div>
+            <div class="stat-content">
+                <h3>Isolated</h3>
+                <p id="pppoe-isolated-users" class="stat-value">0</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="pppoe-filters">
+        <input type="text" id="pppoe-search" placeholder="🔍 Search username..." onkeyup="PPPoEModule.filterTable()">
+        <select id="pppoe-status-filter" onchange="PPPoEModule.filterTable()">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="disabled">Disabled</option>
+            <option value="expired">Expired</option>
+        </select>
+        <select id="pppoe-router-filter" onchange="PPPoEModule.filterTable()">
+            <option value="">All Routers</option>
+        </select>
+    </div>
+
+    <!-- PPPoE Users Table -->
+    <div class="pppoe-table-container">
+        <table id="pppoe-table" class="data-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Router</th>
+                    <th>Status</th>
+                    <th>IP Address</th>
+                    <th>MAC Address</th>
+                    <th>Package</th>
+                    <th>Last Online</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="pppoe-table-body">
+                <tr>
+                    <td colspan="8" class="loading">Loading PPPoE users...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Active Sessions -->
+    <div class="pppoe-sessions">
+        <h2>🔴 Active Sessions (Real-Time)</h2>
+        <div id="pppoe-sessions-container">
+            <div class="loading">Loading active sessions...</div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,167 @@
+<div id="dashboard-module">
+    <!-- Header Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon users-icon">👥</div>
+            <div class="stat-content">
+                <h3>Total Users</h3>
+                <p id="totalUsers" class="stat-value">0</p>
+                <span class="stat-label">Registered</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon active-icon">✅</div>
+            <div class="stat-content">
+                <h3>Active Users</h3>
+                <p id="activeUsers" class="stat-value">0</p>
+                <span class="stat-label">Online Now</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon onu-icon">📡</div>
+            <div class="stat-content">
+                <h3>Total ONU</h3>
+                <p id="totalONU" class="stat-value">0</p>
+                <span class="stat-label">Devices</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon online-icon">🟢</div>
+            <div class="stat-content">
+                <h3>Online ONU</h3>
+                <p id="onlineONU" class="stat-value">0</p>
+                <span class="stat-label">Connected</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon billing-icon">💰</div>
+            <div class="stat-content">
+                <h3>Unpaid Invoices</h3>
+                <p id="unpaidInvoices" class="stat-value">0</p>
+                <span class="stat-label">Pending</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon revenue-icon">💵</div>
+            <div class="stat-content">
+                <h3>Monthly Revenue</h3>
+                <p id="monthlyRevenue" class="stat-value">Rp 0</p>
+                <span class="stat-label">This Month</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Bandwidth Chart -->
+    <div class="dashboard-row">
+        <div class="bandwidth-card" id="bandwidthCard">
+            <div class="card-header">
+                <h3>📊 Live Bandwidth Monitor (Real from Mikrotik)</h3>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <select id="interfaceSelector" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #ddd;">
+                        <option value="">All Interfaces</option>
+                    </select>
+                    <span class="refresh-indicator" id="refreshIndicator">●</span>
+                </div>
+            </div>
+            <div class="bandwidth-stats">
+                <div class="bandwidth-stat">
+                    <span class="label">Download</span>
+                    <span id="downloadSpeed" class="value">0 Mbps</span>
+                </div>
+                <div class="bandwidth-stat">
+                    <span class="label">Upload</span>
+                    <span id="uploadSpeed" class="value">0 Mbps</span>
+                </div>
+                <div class="bandwidth-stat">
+                    <span class="label">Active Connections</span>
+                    <span id="activeConnections" class="value">0</span>
+                </div>
+            </div>
+            <canvas id="liveChart" width="800" height="200"></canvas>
+        </div>
+    </div>
+    <!-- Router Health & ONT Summary -->
+    <div class="dashboard-row">
+        <div class="widget-card router-health">
+            <div class="card-header">
+                <h3>🔧 Router Health</h3>
+            </div>
+            <div id="routerHealthContent" class="widget-content">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+
+        <div class="widget-card ont-summary">
+            <div class="card-header">
+                <h3>📡 ONT Summary</h3>
+            </div>
+            <div id="ontSummaryContent" class="widget-content">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Billing Summary -->
+    <div class="dashboard-row">
+        <div class="widget-card billing-summary">
+            <div class="card-header">
+                <h3>💰 Billing Summary</h3>
+            </div>
+            <div id="billingSummaryContent" class="widget-content">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+
+        <div class="widget-card recent-activity">
+            <div class="card-header">
+                <h3>📋 Recent Activity</h3>
+            </div>
+            <div id="recentActivityContent" class="widget-content">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fiber Map Section -->
+    <div class="section-header">
+        <h2>🗺️ Fiber Network Map</h2>
+        <p>Visual representation of ONU locations</p>
+    </div>
+
+    <div class="widget-card fiber-map-widget">
+        <div class="card-header">
+            <h3>📍 ONU Locations</h3>
+            <div class="card-actions">
+                <button onclick="loadFiberMap()" class="btn-refresh">🔄 Refresh</button>
+            </div>
+        </div>
+        <div class="widget-content" style="padding: 0; background: #f8f9fa;">
+            <div id="fiber-map" style="width: 100%; height: 600px; border: 1px solid #ddd; background: white; display: flex; align-items: center; justify-content: center;">
+                <div style="text-align: center; color: #666;">
+                    <div style="font-size: 48px; margin-bottom: 10px;">🗺️</div>
+                    <div>Loading map...</div>
+                </div>
+            </div>
+        </div>
+        <div class="map-legend" style="padding: 15px; background: #f8f9fa; border-top: 1px solid #ddd;">
+            <span style="margin-right: 20px;">
+                <span style="display: inline-block; width: 12px; height: 12px; background: #27ae60; border-radius: 50%; margin-right: 5px;"></span>
+                Online
+            </span>
+            <span style="margin-right: 20px;">
+                <span style="display: inline-block; width: 12px; height: 12px; background: #e74c3c; border-radius: 50%; margin-right: 5px;"></span>
+                LOS/Offline
+            </span>
+            <span>
+                <span style="display: inline-block; width: 12px; height: 12px; background: #95a5a6; border-radius: 50%; margin-right: 5px;"></span>
+                Unknown
+            </span>
+            <span style="margin-left: 20px; color: #666;">💡 Drag ONUs to set location</span>
+        </div>
+    </div>
+</div>
