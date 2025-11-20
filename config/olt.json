@@ -1,0 +1,53 @@
+{
+  "poll_interval_sec": 5,
+  "probe_timeout_ms": 8000,
+  "cache_ttl_sec": 60,
+  "thresholds": {
+    "warning": -27,
+    "critical": -30
+  },
+  "vendors": {
+    "zte": {
+      "gpon": {
+        "commands": {
+          "state": "show gpon onu state",
+          "optical": "show gpon onu optical-info gpon-olt_{pon} onu {onu_id}"
+        }
+      },
+      "epon": {
+        "commands": {
+          "state": "show epon onu-information",
+          "optical": "show epon optical-info interface epon-olt_{pon} onu {onu_id}"
+        }
+      }
+    },
+    "huawei": {
+      "gpon": {
+        "commands": {
+          "state": "display ont info 0",
+          "optical": "display ont optical-info {pon} {onu_id}"
+        }
+      },
+      "epon": {
+        "commands": {
+          "state": "display onu state",
+          "optical": "display onu optical-info {pon} {onu_id}"
+        }
+      }
+    },
+    "fiberhome": {
+      "gpon": {
+        "commands": {
+          "state": "show pon onu-information",
+          "optical": "show ont optical-info {pon} {onu_id}"
+        }
+      },
+      "epon": {
+        "commands": {
+          "state": "show epon onu",
+          "optical": "show epon optical-info {pon} {onu_id}"
+        }
+      }
+    }
+  }
+}

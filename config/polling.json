@@ -1,0 +1,12 @@
+{
+  "olt": {
+    "enabled": false,
+    "interval_ms": 5000,
+    "comment": "Set enabled to true when OLT devices are configured"
+  },
+  "pppoe": {
+    "enabled": false,
+    "interval_ms": 3000,
+    "comment": "Set enabled to true when Mikrotik routers are configured and reachable"
+  }
+}
